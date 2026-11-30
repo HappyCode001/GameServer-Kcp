@@ -117,8 +117,14 @@ internal sealed class GamePlay
     }
 
     /// <summary>
-    /// ★ [恢复] 追帧：取「对端」最新关键帧（须 frame > fromFrame 且 Heroes.Count >= 2），
+    /// ★ [恢复] 追帧：优先取「对端」最新关键帧（须 frame > fromFrame 且 Heroes.Count >= 2），
     /// 之后 frameHistory 里 > 关键帧的增量按帧号升序装批（每批 ≤100 帧）。
+    /// ★ [修复] 关键帧不存在时不能直接返回 null（2026-11-30 实测死锁）：
+    /// 客户端 `InitHero` 会把 `LastFrame` 重置成 `int.MinValue` 并清场（英雄回出生点、物理体清空），
+    /// 也就是「处于第 0 帧的初始状态」；而关键帧要客户端跑满 75 帧才会上传 —— 两个客户端都卡在等关键帧，
+    /// 谁都不跑帧，谁都不发快照，于是永远收不到 FrameBatch，角色一步都动不了。
+    /// 修法：没有关键帧时按「纯增量」回放 —— fromFrame &lt; 1 从第 1 帧开始（冷启动/重连的初始状态），
+    /// 否则从 fromFrame+1 继续（客户端已按顺序应用到这里，状态自洽）。
     /// </summary>
     public FrameBatch? FindKeyframe(int fromFrame, int requester)
     {
@@ -131,23 +137,37 @@ internal sealed class GamePlay
             if (key == null || snap.Frame > key.Frame) key = snap;
         }
 
-        if (key == null)
-        {
-            return null;
-        }
+        // 有快照 → 从快照往后；没快照 → 从「初始状态」(0) 或「本地已应用处」(fromFrame) 往后
+        int baseFrame = ((key != null) ? key.Frame : ((fromFrame < 1) ? 0 : fromFrame));
 
         var batch = new FrameBatch
         {
             ServerFrame = serverFrame,
-            FromFrame = fromFrame,
-            Snapshot = key
+            FromFrame = baseFrame
         };
+        if (key != null)
+        {
+            batch.Snapshot = key;
+        }
 
         foreach (var (f, list) in frameHistory)
         {
-            if (f <= key.Frame) continue;
+            if (f <= baseFrame) continue;
             batch.Frames.Add(list);
             if (batch.Frames.Count >= 100) break;
+        }
+
+        if (batch.Snapshot == null && batch.Frames.Count == 0)
+        {
+            return null;
+        }
+
+        if (key == null)
+        {
+            int lastFrame = ((batch.Frames.Count > 0 && batch.Frames[^1].Players.Count > 0)
+                ? batch.Frames[^1].Players[0].FrameID
+                : baseFrame);
+            Console.WriteLine($"[追帧] conv={requester} 无关键帧，纯增量回放 {baseFrame + 1}→{lastFrame}（{batch.Frames.Count} 帧，服务端帧 {serverFrame}）");
         }
 
         return batch;
