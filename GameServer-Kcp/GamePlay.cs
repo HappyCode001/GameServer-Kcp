@@ -8,13 +8,18 @@ namespace GameServerKcp;
 /// <summary>
 /// ★ [恢复] 一局：15Hz 步进（输入队列「合并」不「限量」）、整局帧历史、
 /// 每玩家最近关键帧、SyncCheck 缓存。
+/// ★ [修复] 没有任何输入之前不推帧：避免开局先广播一长串空 Herolist（无玩家、无帧号），
+/// 冷启动客户端追帧时会一直回放这段空帧，LastFrame 卡在 int.MinValue，角色永远不能动。
 /// </summary>
 internal sealed class GamePlay
 {
-    private const int MaxCarryFrames = 8;   // 空队列沿用上一条输入的上限帧数
+    private const int MaxCarryFrames = 2;   // 空队列时沿用上一条「移动量」的上限帧数（原 8）
 
     /// <summary>玩家 → 输入队列（type 1 入队）</summary>
     private readonly Dictionary<int, ConcurrentQueue<HeroPosition>> inputQueues = new();
+
+    /// <summary>玩家 → 累计收到的输入条数（状态行用）</summary>
+    private readonly Dictionary<int, int> inputTotals = new();
 
     /// <summary>玩家 → 最近合并出的输入（队列为空时沿用）</summary>
     private readonly Dictionary<int, HeroPosition> lastInput = new();
@@ -29,8 +34,14 @@ internal sealed class GamePlay
     private readonly Dictionary<int, StateSnapshot> snapshots = new();
 
     private int serverFrame;
+    private int snapshotCount;
+    private int syncOk;
+    private int syncBad;
 
     public int ServerFrame => serverFrame;
+
+    /// <summary>累计收到的关键帧数量（状态行用）。</summary>
+    public int SnapshotCount => snapshotCount;
 
     public void EnqueueInput(int player, HeroPosition pos)
     {
@@ -40,10 +51,14 @@ internal sealed class GamePlay
             inputQueues[player] = q;
         }
         q.Enqueue(pos);
+        inputTotals[player] = inputTotals.GetValueOrDefault(player) + 1;
     }
 
     public void OnStateSnapshot(int player, StateSnapshot snap)
-        => snapshots[player] = snap;
+    {
+        snapshots[player] = snap;
+        snapshotCount++;
+    }
 
     public void RecordSync(int player, int frame, int hash)
         => latestSync[player] = (frame, hash);
@@ -51,6 +66,13 @@ internal sealed class GamePlay
     /// <summary>15Hz 步进：TakeLatest() 合并队列 → Herolist → 广播</summary>
     public void Update(KcpServer server)
     {
+        // ★ [修复] 还没收到任何输入时不推帧：此时推出来的全是空 Herolist，
+        // 客户端既没有玩家可应用、也没有帧号可推进，追帧会死循环在最早 100 帧上。
+        if (inputQueues.Count == 0)
+        {
+            return;
+        }
+
         serverFrame++;
         var list = new Herolist();
         foreach (int player in inputQueues.Keys.ToList())
@@ -73,18 +95,22 @@ internal sealed class GamePlay
         if (inputQueues.TryGetValue(player, out var q))
         {
             HeroPosition? latest = null;
-            bool attack = false, skill = false;
+            bool attack = false, skill = false, skill2 = false, skill3 = false;
             while (q.TryDequeue(out var p))
             {
                 latest = p;
                 attack |= p.Attack;
                 skill |= p.Skill;
+                skill2 |= p.Skill2;
+                skill3 |= p.Skill3;
             }
 
             if (latest != null)
             {
                 latest.Attack = attack;
                 latest.Skill = skill;
+                latest.Skill2 = skill2;
+                latest.Skill3 = skill3;
                 latest.FrameID = serverFrame;
                 latest.Player = player;
                 lastInput[player] = latest;
@@ -92,22 +118,27 @@ internal sealed class GamePlay
             }
         }
 
-        // 队列空：沿用上一条（最多 8 帧，ClientMs=0 占位帧，客户端跳过不算子延迟）
+        // 队列空：只沿用上一条的「移动量」（最多 MaxCarryFrames 帧，ClientMs=0 占位帧，客户端跳过不算子延迟）
+        // ★ [修复] 2026-12-02：两个滑动根因都在这里
+        //   1) Attack / Skill 是一次性事件，绝不能沿用：原来整条复制会在空队列时把出招连续重复最多 8 帧，
+        //      攻击被反复触发（ATKCD 一归零就又打）、技能每帧执行一次 Skill_Over（每帧 +4 米）；
+        //   2) 不能把 carry 写回 lastInput：写回等于每帧刷新 FrameID，`serverFrame - last.FrameID` 永远是 1，
+        //      「最多 N 帧」形同虚设 —— 松手后移动量会被无限沿用，表现就是「角色自己一直往前滑」。
         if (lastInput.TryGetValue(player, out var last) && serverFrame - last.FrameID <= MaxCarryFrames)
         {
-            var carry = new HeroPosition
+            return new HeroPosition
             {
                 FrameID = serverFrame,
                 Player = player,
                 Vertical = last.Vertical,
                 Horizental = last.Horizental,
                 Rotation = last.Rotation,
-                Attack = last.Attack,
-                Skill = last.Skill,
+                Attack = false,
+                Skill = false,
+                Skill2 = false,
+                Skill3 = false,
                 ClientMs = 0
             };
-            lastInput[player] = carry;
-            return carry;
         }
 
         // 超过 8 帧无输入：零输入帧（英雄停），保证确定性
@@ -162,20 +193,12 @@ internal sealed class GamePlay
             return null;
         }
 
-        if (key == null)
-        {
-            int lastFrame = ((batch.Frames.Count > 0 && batch.Frames[^1].Players.Count > 0)
-                ? batch.Frames[^1].Players[0].FrameID
-                : baseFrame);
-            Console.WriteLine($"[追帧] conv={requester} 无关键帧，纯增量回放 {baseFrame + 1}→{lastFrame}（{batch.Frames.Count} 帧，服务端帧 {serverFrame}）");
-        }
-
         return batch;
     }
 
     /// <summary>
     /// ★ [恢复] 同步校验（每 5 秒）：比对双方最新 SyncCheck 帧——
-    /// 帧号不同则打印跳过；否则比对 hash，打印 一致 / 不一致！不同步。
+    /// 帧号不同则跳过；否则比对 hash，只在「不一致」时告警（一致不刷屏，状态行里有计数）。
     /// </summary>
     public void CompareSync()
     {
@@ -190,11 +213,44 @@ internal sealed class GamePlay
 
         if (f1 != f2)
         {
-            Console.WriteLine($"[校验] 帧号不同，跳过：{players[0]}={f1} {players[1]}={f2}");
+            syncBad++;
+            Log.Tag(LogTag.Sync, $"校验跳过：帧号不同 {players[0]}={f1} {players[1]}={f2}");
             return;
         }
 
-        bool same = h1 == h2;
-        Console.WriteLine($"[校验] 帧 {f1}：{players[0]}=0x{h1:X8} {players[1]}=0x{h2:X8} → {(same ? "一致" : "不一致！不同步")}");
+        if (h1 == h2)
+        {
+            syncOk++;
+            return;
+        }
+
+        syncBad++;
+        Log.Tag(LogTag.Sync, $"校验不一致：帧 {f1}，{players[0]}=0x{h1:X8} {players[1]}=0x{h2:X8}");
+    }
+
+    /// <summary>状态行：每个玩家累计输入条数。</summary>
+    public string InputSummary()
+    {
+        if (inputTotals.Count == 0)
+        {
+            return "0";
+        }
+
+        var parts = new List<string>(inputTotals.Count);
+        foreach (var kv in inputTotals.OrderBy(k => k.Key))
+        {
+            parts.Add($"{kv.Key}:{kv.Value}");
+        }
+        return string.Join(" ", parts);
+    }
+
+    /// <summary>状态行：同步校验结果统计。</summary>
+    public string SyncSummary()
+    {
+        if (syncOk == 0 && syncBad == 0)
+        {
+            return "校验 -";
+        }
+        return $"校验 一致{syncOk}/异常{syncBad}";
     }
 }

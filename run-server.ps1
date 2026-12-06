@@ -1,53 +1,48 @@
-﻿# 启动服务端（推荐用这个，而不是 dotnet run）
+﻿# 启动服务端（编译 → 复制到临时目录 → 打开一个独立控制台窗口运行）
 #
-# 为什么要从临时目录跑：直接 dotnet run / dotnet <仓库里的 dll> 会锁住
+# 为什么要复制到临时目录：直接在仓库 bin 里跑会锁住
 #   GameServer-Kcp\bin\Debug\net10.0\GameServer-Kcp.dll
-# 之后你或 IDE 再 dotnet build 就会报「文件被 .NET Host 锁定，超出重试计数」。
-# 这个脚本先编译、再把产物复制到 %TEMP%\gs-run 运行，仓库 bin 目录始终可写。
+# 之后 dotnet build / VS 编译就会报「文件被 .NET Host 锁定，超出重试计数」。
 #
-# 用法：
-#   powershell -ExecutionPolicy Bypass -File .\run-server.ps1          # 编译 + 重启
-#   powershell -ExecutionPolicy Bypass -File .\run-server.ps1 -Stop    # 只停服务端
+# 怎么停？直接关掉那个控制台窗口，或在窗口里按 Q。
+# （想纯命令行停也行：powershell -ExecutionPolicy Bypass -File .\run-server.ps1 -Stop）
+#
+# 用法：powershell -ExecutionPolicy Bypass -File .\run-server.ps1
 
 param([switch]$Stop)
 
 $ErrorActionPreference = 'Stop'
-$repo    = 'C:\Users\30695\source\repos\GameServer-Kcp'
-$proj    = Join-Path $repo 'GameServer-Kcp\GameServer-Kcp.csproj'
-$runDir  = Join-Path $env:TEMP 'gs-run'
-$runDll  = Join-Path $runDir 'GameServer-Kcp.dll'
+$repo   = 'C:\Users\30695\source\repos\GameServer-Kcp'
+$proj   = Join-Path $repo 'GameServer-Kcp\GameServer-Kcp.csproj'
+$runDir = Join-Path $env:TEMP 'gs-run'
+$runDll = Join-Path $runDir 'GameServer-Kcp.dll'
 
-# 1) 停掉上一次由本脚本启动的实例：只认「命令行里带 gs-run 的 dotnet 进程」，
-#    不按进程名杀，避免误杀 IDE / VBCSCompiler / 你自己另开的服务端
+# 0) -Stop：只停掉由本脚本起的实例（命令行里带 gs-run 的 dotnet），不碰 IDE
 $old = Get-CimInstance Win32_Process -Filter "Name = 'dotnet.exe'" |
        Where-Object { $_.CommandLine -like '*gs-run*GameServer-Kcp.dll*' }
 foreach ($p in $old) {
     Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
-    Write-Host "已停掉旧服务端（PID $($p.ProcessId)）"
+    Write-Host "已停掉服务端（PID $($p.ProcessId)）"
 }
-if ($Stop) { Write-Host '服务端已停止'; return }
+if ($Stop) { return }
 
-# 2) 编译（此时 bin 不再被占用）
+# 1) 编译（此时 bin 没被占用）
 Write-Host '编译中…'
 dotnet build $proj -v m --nologo -nodeReuse:false
 if ($LASTEXITCODE -ne 0) { throw '编译失败，服务端没有启动' }
 
-# 3) 复制产物到临时目录再运行
+# 2) 复制产物到临时目录
 Remove-Item $runDir -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $repo 'GameServer-Kcp\bin\Debug\net10.0') $runDir -Recurse
 
-# 4) 启动（日志同时写 %TEMP%\gs-out.log / gs-err.log）
-$p = Start-Process -FilePath 'dotnet' `
-    -ArgumentList $runDll `
-    -RedirectStandardOutput (Join-Path $env:TEMP 'gs-out.log') `
-    -RedirectStandardError  (Join-Path $env:TEMP 'gs-err.log') `
-    -WindowStyle Hidden -PassThru
+# 3) 在新控制台窗口里启动：窗口里能看到服务器日志，关窗口或按 Q 就停
+$p = Start-Process -FilePath 'dotnet' -ArgumentList "`"$runDll`"" `
+    -WorkingDirectory $runDir -PassThru
 Start-Sleep -Seconds 2
 
-$udp = netstat -ano -p UDP | Select-String ':9000'
-if ($udp) {
-    Write-Host "服务端已启动（PID $($p.Id)），UDP 9000 监听中"
-    Write-Host "日志：$env:TEMP\gs-out.log"
+if (netstat -ano -p UDP | Select-String ':9000') {
+    Write-Host "服务端已启动（PID $($p.Id)），UDP 9000 监听中。"
+    Write-Host "停止方法：关闭那个新开的控制台窗口，或在窗口里按 Q。"
 } else {
-    Write-Host "服务端未能监听 9000，看 $env:TEMP\gs-err.log"
+    Write-Host "服务端没起来，看那个新开的控制台窗口里的报错。"
 }

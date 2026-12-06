@@ -22,30 +22,32 @@ public static partial class HeroPositionReflection {
   static HeroPositionReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChJoZXJvUG9zaXRpb24ucHJvdG8imAEKDEhlcm9Qb3NpdGlvbhIPCgdmcmFt",
+          "ChJoZXJvUG9zaXRpb24ucHJvdG8iuAEKDEhlcm9Qb3NpdGlvbhIPCgdmcmFt",
           "ZUlEGAEgASgFEg4KBnBsYXllchgCIAEoBRIQCgh2ZXJ0aWNhbBgDIAEoAhIS",
           "CgpIb3JpemVudGFsGAQgASgCEhAKCHJvdGF0aW9uGAUgASgCEg4KBmF0dGFj",
-          "axgGIAEoCBINCgVza2lsbBgHIAEoCBIQCghjbGllbnRNcxgIIAEoAyIqCghI",
-          "ZXJvbGlzdBIeCgdwbGF5ZXJzGAEgAygLMg0uSGVyb1Bvc2l0aW9uIh4KClBs",
-          "YXllckxpc3QSEAoIcGxheWVySUQYASADKAkiIgoNUmVwbGF5UmVxdWVzdBIR",
-          "Cglmcm9tRnJhbWUYASABKAUicQoKRnJhbWVCYXRjaBITCgtzZXJ2ZXJGcmFt",
-          "ZRgBIAEoBRIRCglmcm9tRnJhbWUYAiABKAUSGQoGZnJhbWVzGAMgAygLMgku",
-          "SGVyb2xpc3QSIAoIc25hcHNob3QYBCABKAsyDi5TdGF0ZVNuYXBzaG90InIK",
-          "CUhlcm9TdGF0ZRIOCgZwbGF5ZXIYASABKAUSCQoBeBgCIAEoAxIJCgF6GAMg",
-          "ASgDEg0KBWFuZ2xlGAQgASgDEgoKAmhwGAUgASgFEg0KBWF0a2NkGAYgASgF",
-          "EhUKDWNvbWJvQ29vbGRvd24YByABKAUiOgoNU3RhdGVTbmFwc2hvdBINCgVm",
-          "cmFtZRgBIAEoBRIaCgZoZXJvZXMYAiADKAsyCi5IZXJvU3RhdGUiKAoJU3lu",
-          "Y0NoZWNrEg0KBWZyYW1lGAEgASgFEgwKBGhhc2gYAiABKAUiGgoEUGluZxIS",
-          "CgpjbGllbnRUaW1lGAEgASgDYgZwcm90bzM="));
+          "axgGIAEoCBINCgVza2lsbBgHIAEoCBIQCghjbGllbnRNcxgIIAEoAxIOCgZz",
+          "a2lsbDIYCSABKAgSDgoGc2tpbGwzGAogASgIIioKCEhlcm9saXN0Eh4KB3Bs",
+          "YXllcnMYASADKAsyDS5IZXJvUG9zaXRpb24iHgoKUGxheWVyTGlzdBIQCghw",
+          "bGF5ZXJJRBgBIAMoCSIiCg1SZXBsYXlSZXF1ZXN0EhEKCWZyb21GcmFtZRgB",
+          "IAEoBSJxCgpGcmFtZUJhdGNoEhMKC3NlcnZlckZyYW1lGAEgASgFEhEKCWZy",
+          "b21GcmFtZRgCIAEoBRIZCgZmcmFtZXMYAyADKAsyCS5IZXJvbGlzdBIgCghz",
+          "bmFwc2hvdBgEIAEoCzIOLlN0YXRlU25hcHNob3QiqgEKCUhlcm9TdGF0ZRIO",
+          "CgZwbGF5ZXIYASABKAUSCQoBeBgCIAEoAxIJCgF6GAMgASgDEg0KBWFuZ2xl",
+          "GAQgASgDEgoKAmhwGAUgASgFEg0KBWF0a2NkGAYgASgFEhUKDWNvbWJvQ29v",
+          "bGRvd24YByABKAUSEgoKbW92ZUZyYW1lcxgIIAEoBRIQCghtb3ZlRW5kWBgJ",
+          "IAEoAxIQCghtb3ZlRW5kWhgKIAEoAyI6Cg1TdGF0ZVNuYXBzaG90Eg0KBWZy",
+          "YW1lGAEgASgFEhoKBmhlcm9lcxgCIAMoCzIKLkhlcm9TdGF0ZSIoCglTeW5j",
+          "Q2hlY2sSDQoFZnJhbWUYASABKAUSDAoEaGFzaBgCIAEoBSIaCgRQaW5nEhIK",
+          "CmNsaWVudFRpbWUYASABKANiBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::HeroPosition), global::HeroPosition.Parser, new[]{ "FrameID", "Player", "Vertical", "Horizental", "Rotation", "Attack", "Skill", "ClientMs" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::HeroPosition), global::HeroPosition.Parser, new[]{ "FrameID", "Player", "Vertical", "Horizental", "Rotation", "Attack", "Skill", "ClientMs", "Skill2", "Skill3" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::Herolist), global::Herolist.Parser, new[]{ "Players" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::PlayerList), global::PlayerList.Parser, new[]{ "PlayerID" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::ReplayRequest), global::ReplayRequest.Parser, new[]{ "FromFrame" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::FrameBatch), global::FrameBatch.Parser, new[]{ "ServerFrame", "FromFrame", "Frames", "Snapshot" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::HeroState), global::HeroState.Parser, new[]{ "Player", "X", "Z", "Angle", "Hp", "Atkcd", "ComboCooldown" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::HeroState), global::HeroState.Parser, new[]{ "Player", "X", "Z", "Angle", "Hp", "Atkcd", "ComboCooldown", "MoveFrames", "MoveEndX", "MoveEndZ" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::StateSnapshot), global::StateSnapshot.Parser, new[]{ "Frame", "Heroes" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::SyncCheck), global::SyncCheck.Parser, new[]{ "Frame", "Hash" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::Ping), global::Ping.Parser, new[]{ "ClientTime" }, null, null, null, null)
@@ -98,6 +100,8 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
     attack_ = other.attack_;
     skill_ = other.skill_;
     clientMs_ = other.clientMs_;
+    skill2_ = other.skill2_;
+    skill3_ = other.skill3_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -207,6 +211,33 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
     }
   }
 
+  /// <summary>Field number for the "skill2" field.</summary>
+  public const int Skill2FieldNumber = 9;
+  private bool skill2_;
+  /// <summary>
+  /// ★ [新增] 2026-12-07：技能 2 / 技能 3 的独立触发位（skill 仍是「下一个技能」语义）
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Skill2 {
+    get { return skill2_; }
+    set {
+      skill2_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "skill3" field.</summary>
+  public const int Skill3FieldNumber = 10;
+  private bool skill3_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Skill3 {
+    get { return skill3_; }
+    set {
+      skill3_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -230,6 +261,8 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
     if (Attack != other.Attack) return false;
     if (Skill != other.Skill) return false;
     if (ClientMs != other.ClientMs) return false;
+    if (Skill2 != other.Skill2) return false;
+    if (Skill3 != other.Skill3) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -245,6 +278,8 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
     if (Attack != false) hash ^= Attack.GetHashCode();
     if (Skill != false) hash ^= Skill.GetHashCode();
     if (ClientMs != 0L) hash ^= ClientMs.GetHashCode();
+    if (Skill2 != false) hash ^= Skill2.GetHashCode();
+    if (Skill3 != false) hash ^= Skill3.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -295,6 +330,14 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
       output.WriteRawTag(64);
       output.WriteInt64(ClientMs);
     }
+    if (Skill2 != false) {
+      output.WriteRawTag(72);
+      output.WriteBool(Skill2);
+    }
+    if (Skill3 != false) {
+      output.WriteRawTag(80);
+      output.WriteBool(Skill3);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -337,6 +380,14 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
       output.WriteRawTag(64);
       output.WriteInt64(ClientMs);
     }
+    if (Skill2 != false) {
+      output.WriteRawTag(72);
+      output.WriteBool(Skill2);
+    }
+    if (Skill3 != false) {
+      output.WriteRawTag(80);
+      output.WriteBool(Skill3);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -370,6 +421,12 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
     }
     if (ClientMs != 0L) {
       size += 1 + pb::CodedOutputStream.ComputeInt64Size(ClientMs);
+    }
+    if (Skill2 != false) {
+      size += 1 + 1;
+    }
+    if (Skill3 != false) {
+      size += 1 + 1;
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -406,6 +463,12 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
     }
     if (other.ClientMs != 0L) {
       ClientMs = other.ClientMs;
+    }
+    if (other.Skill2 != false) {
+      Skill2 = other.Skill2;
+    }
+    if (other.Skill3 != false) {
+      Skill3 = other.Skill3;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -458,6 +521,14 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
           ClientMs = input.ReadInt64();
           break;
         }
+        case 72: {
+          Skill2 = input.ReadBool();
+          break;
+        }
+        case 80: {
+          Skill3 = input.ReadBool();
+          break;
+        }
       }
     }
   #endif
@@ -507,6 +578,14 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
         }
         case 64: {
           ClientMs = input.ReadInt64();
+          break;
+        }
+        case 72: {
+          Skill2 = input.ReadBool();
+          break;
+        }
+        case 80: {
+          Skill3 = input.ReadBool();
           break;
         }
       }
@@ -1458,6 +1537,9 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
     hp_ = other.hp_;
     atkcd_ = other.atkcd_;
     comboCooldown_ = other.comboCooldown_;
+    moveFrames_ = other.moveFrames_;
+    moveEndX_ = other.moveEndX_;
+    moveEndZ_ = other.moveEndZ_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -1551,6 +1633,46 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
     }
   }
 
+  /// <summary>Field number for the "moveFrames" field.</summary>
+  public const int MoveFramesFieldNumber = 8;
+  private int moveFrames_;
+  /// <summary>
+  /// ★ [位移] 待办位移：剩余逻辑帧（0 = 没有待办）+ 终点（定点原始值）。
+  /// 位移不再走 TimerManager，改由 Hero 每逻辑帧倒计时，所以这个状态必须随快照一起恢复
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int MoveFrames {
+    get { return moveFrames_; }
+    set {
+      moveFrames_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "moveEndX" field.</summary>
+  public const int MoveEndXFieldNumber = 9;
+  private long moveEndX_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long MoveEndX {
+    get { return moveEndX_; }
+    set {
+      moveEndX_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "moveEndZ" field.</summary>
+  public const int MoveEndZFieldNumber = 10;
+  private long moveEndZ_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long MoveEndZ {
+    get { return moveEndZ_; }
+    set {
+      moveEndZ_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -1573,6 +1695,9 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
     if (Hp != other.Hp) return false;
     if (Atkcd != other.Atkcd) return false;
     if (ComboCooldown != other.ComboCooldown) return false;
+    if (MoveFrames != other.MoveFrames) return false;
+    if (MoveEndX != other.MoveEndX) return false;
+    if (MoveEndZ != other.MoveEndZ) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1587,6 +1712,9 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
     if (Hp != 0) hash ^= Hp.GetHashCode();
     if (Atkcd != 0) hash ^= Atkcd.GetHashCode();
     if (ComboCooldown != 0) hash ^= ComboCooldown.GetHashCode();
+    if (MoveFrames != 0) hash ^= MoveFrames.GetHashCode();
+    if (MoveEndX != 0L) hash ^= MoveEndX.GetHashCode();
+    if (MoveEndZ != 0L) hash ^= MoveEndZ.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -1633,6 +1761,18 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
       output.WriteRawTag(56);
       output.WriteInt32(ComboCooldown);
     }
+    if (MoveFrames != 0) {
+      output.WriteRawTag(64);
+      output.WriteInt32(MoveFrames);
+    }
+    if (MoveEndX != 0L) {
+      output.WriteRawTag(72);
+      output.WriteInt64(MoveEndX);
+    }
+    if (MoveEndZ != 0L) {
+      output.WriteRawTag(80);
+      output.WriteInt64(MoveEndZ);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -1671,6 +1811,18 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
       output.WriteRawTag(56);
       output.WriteInt32(ComboCooldown);
     }
+    if (MoveFrames != 0) {
+      output.WriteRawTag(64);
+      output.WriteInt32(MoveFrames);
+    }
+    if (MoveEndX != 0L) {
+      output.WriteRawTag(72);
+      output.WriteInt64(MoveEndX);
+    }
+    if (MoveEndZ != 0L) {
+      output.WriteRawTag(80);
+      output.WriteInt64(MoveEndZ);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -1701,6 +1853,15 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
     }
     if (ComboCooldown != 0) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(ComboCooldown);
+    }
+    if (MoveFrames != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(MoveFrames);
+    }
+    if (MoveEndX != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(MoveEndX);
+    }
+    if (MoveEndZ != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(MoveEndZ);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -1734,6 +1895,15 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
     }
     if (other.ComboCooldown != 0) {
       ComboCooldown = other.ComboCooldown;
+    }
+    if (other.MoveFrames != 0) {
+      MoveFrames = other.MoveFrames;
+    }
+    if (other.MoveEndX != 0L) {
+      MoveEndX = other.MoveEndX;
+    }
+    if (other.MoveEndZ != 0L) {
+      MoveEndZ = other.MoveEndZ;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -1782,6 +1952,18 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
           ComboCooldown = input.ReadInt32();
           break;
         }
+        case 64: {
+          MoveFrames = input.ReadInt32();
+          break;
+        }
+        case 72: {
+          MoveEndX = input.ReadInt64();
+          break;
+        }
+        case 80: {
+          MoveEndZ = input.ReadInt64();
+          break;
+        }
       }
     }
   #endif
@@ -1827,6 +2009,18 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
         }
         case 56: {
           ComboCooldown = input.ReadInt32();
+          break;
+        }
+        case 64: {
+          MoveFrames = input.ReadInt32();
+          break;
+        }
+        case 72: {
+          MoveEndX = input.ReadInt64();
+          break;
+        }
+        case 80: {
+          MoveEndZ = input.ReadInt64();
           break;
         }
       }

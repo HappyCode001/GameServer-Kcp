@@ -41,7 +41,7 @@ internal static class Program
 
         using var server = new KcpServer();
         server.Start(9000);
-        Console.WriteLine("[服务端] KCP 监听 UDP 9000（按 Q 退出）");
+        Log.Info("按 Q 退出（直接关窗口也可以）");
 
         while (true)
         {

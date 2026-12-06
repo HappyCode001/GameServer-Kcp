@@ -39,15 +39,17 @@ internal static class ResolvePackage
                     break;
                 }
 
+                server.CountReplay();
                 ReplayRequest req = ReplayRequest.Parser.ParseFrom(data, 4, data.Length - 4);
                 FrameBatch? batch = server.GamePlay.FindKeyframe(req.FromFrame, session.Conv);
                 if (batch != null)
                 {
                     server.Send(session, KcpServer.Wrap(3, batch));
+                    server.LogReplay(session.Conv, req.FromFrame, batch);
                 }
                 else
                 {
-                    Console.WriteLine($"[追帧] conv={session.Conv} 暂无可用关键帧（本地帧 {req.FromFrame}）");
+                    server.LogReplayMiss(session.Conv, req.FromFrame);
                 }
                 break;
 
@@ -69,7 +71,6 @@ internal static class ResolvePackage
 
                 StateSnapshot snap = StateSnapshot.Parser.ParseFrom(data, 4, data.Length - 4);
                 server.GamePlay.OnStateSnapshot(session.Conv, snap);
-                Console.WriteLine($"[快照] conv={session.Conv} 帧 {snap.Frame}（{snap.Heroes.Count} 英雄）");
                 break;
 
             case 7: // Ping：原样回 type 8（已停用，留给旧版本）
