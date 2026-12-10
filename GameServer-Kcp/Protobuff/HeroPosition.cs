@@ -215,7 +215,6 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
   public const int Skill2FieldNumber = 9;
   private bool skill2_;
   /// <summary>
-  /// ★ [新增] 2026-12-07：技能 2 / 技能 3 的独立触发位（skill 仍是「下一个技能」语义）
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -970,7 +969,6 @@ public sealed partial class PlayerList : pb::IMessage<PlayerList>
 }
 
 /// <summary>
-/// ★ [快照] 客户端掉线重连后，告诉服务器「我本地已经跑到第几帧」
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class ReplayRequest : pb::IMessage<ReplayRequest>
@@ -1171,7 +1169,6 @@ public sealed partial class ReplayRequest : pb::IMessage<ReplayRequest>
 }
 
 /// <summary>
-/// ★ [快照] 服务器回给客户端的追帧批次
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class FrameBatch : pb::IMessage<FrameBatch>
@@ -1493,7 +1490,6 @@ public sealed partial class FrameBatch : pb::IMessage<FrameBatch>
 }
 
 /// <summary>
-/// ★ [快照] 单个英雄的状态（全部用定点原始值，跨端一致）
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class HeroState : pb::IMessage<HeroState>
@@ -1637,7 +1633,6 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
   public const int MoveFramesFieldNumber = 8;
   private int moveFrames_;
   /// <summary>
-  /// ★ [位移] 待办位移：剩余逻辑帧（0 = 没有待办）+ 终点（定点原始值）。
   /// 位移不再走 TimerManager，改由 Hero 每逻辑帧倒计时，所以这个状态必须随快照一起恢复
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2031,7 +2026,6 @@ public sealed partial class HeroState : pb::IMessage<HeroState>
 }
 
 /// <summary>
-/// ★ [快照] 关键帧：某一帧的世界状态（客户端每 5 秒上传一次，服务端缓存给重连用）
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class StateSnapshot : pb::IMessage<StateSnapshot>
@@ -2258,7 +2252,6 @@ public sealed partial class StateSnapshot : pb::IMessage<StateSnapshot>
 }
 
 /// <summary>
-/// ★ [校验] 客户端上报的状态校验和（服务端每 5 秒比对双方一次）
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class SyncCheck : pb::IMessage<SyncCheck>
@@ -2502,7 +2495,6 @@ public sealed partial class SyncCheck : pb::IMessage<SyncCheck>
 }
 
 /// <summary>
-/// ★ [延迟] 往返时延探测：客户端发 type 7，服务器原样回 type 8
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class Ping : pb::IMessage<Ping>

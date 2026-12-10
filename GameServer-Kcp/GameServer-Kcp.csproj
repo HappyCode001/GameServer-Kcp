@@ -10,7 +10,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- ★ [恢复] 原工程依赖：Kcp 2.7.0 / Google.Protobuf 3.35.1 / DotNetty.Transport 0.7.6（后者当前未使用） -->
     <PackageReference Include="Kcp" Version="2.7.0" />
     <PackageReference Include="Google.Protobuf" Version="3.35.1" />
     <PackageReference Include="DotNetty.Transport" Version="0.7.6" />
