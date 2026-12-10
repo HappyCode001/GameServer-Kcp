@@ -5,7 +5,7 @@ using Google.Protobuf;
 namespace GameServerKcp;
 
 /// <summary>
-/// ★ [恢复] mesType 分发（服务端侧）：
+/// mesType 分发（服务端侧）：
 /// type0 收集 PlayerID，满 2 人 → 广播 PlayerList + new GamePlay；
 /// type1 解析 HeroPosition → 按 Player 入队（55→p1q / 66→p2q）；
 /// type2 ReplayRequest → FindKeyframe → FrameBatch；
@@ -26,7 +26,7 @@ internal static class ResolvePackage
             case 1: // HeroPosition（本帧输入）
                 if (server.GamePlay == null)
                 {
-                    break;   // ★ 坑 12：无对局时丢弃输入帧
+                    break;   // 无对局时丢弃输入帧
                 }
 
                 HeroPosition pos = HeroPosition.Parser.ParseFrom(data, 4, data.Length - 4);

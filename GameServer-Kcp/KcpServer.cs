@@ -12,14 +12,13 @@ using Google.Protobuf;
 namespace GameServerKcp;
 
 /// <summary>
-/// ★ [恢复] 一个客户端会话：conv + KCP 实例 + 真实时间戳。
-/// 心跳 / 超时 / 校验一律用 <see cref="Now"/> 真实时间，不按「每轮 +2ms」计数。
+/// 一个客户端会话：conv + KCP 实例 + 真实时间戳；心跳/超时/校验统一用 <see cref="Now"/>。
 /// </summary>
 internal sealed class ClientKcpSession : IKcpCallback
 {
     public readonly int Conv;
 
-    /// <summary>★ [恢复] 与客户端同一类型：SimpleSegManager.Kcp（IL 实证：[Kcp]System.Net.Sockets.Kcp.SimpleSegManager/Kcp）</summary>
+    /// <summary>与客户端同一类型：SimpleSegManager.Kcp</summary>
     public readonly SimpleSegManager.Kcp Kcp;
 
     /// <summary>真实时间（每次轮询刷新）。</summary>
@@ -77,16 +76,16 @@ internal sealed class ClientKcpSession : IKcpCallback
 }
 
 /// <summary>
-/// ★ [恢复] KCP 服务端：UDP 9000 监听 + 会话管理 + 2ms 轮询 + 心跳 + 15Hz 对局步进。
-/// 控制台输出约定：只在「连接/握手/开局/断开/异常/每 5 秒状态行」打印，帧级细节一律不刷屏。
+/// KCP 服务端：UDP 监听 + 会话管理 + 2ms 轮询 + 心跳 + 15Hz 对局步进。
+/// 只在连接/开局/断开/异常/状态行打印，帧级细节不刷屏。
 /// </summary>
 internal sealed class KcpServer : IDisposable
 {
-    private const int PollMs = 2;                 // ★ 网络轮询 2ms（原 10ms）
+    private const int PollMs = 2;                 // 网络轮询间隔
     private const double TickSec = 1.0 / 15;      // 逻辑帧 15Hz
     private const double HeartbeatSec = 1.0;      // 空包心跳 1 秒
     private const double CompareSec = 5.0;        // 同步校验 5 秒
-    private const double IdleTimeoutSec = 30;     // 空闲会话清理
+    private const double IdleTimeoutSec = 5;      // 空闲会话清理（5s：关掉的客户端尽快退出会话表，在线数才能归零）
     private const double StatusSec = 5.0;         // 状态行间隔
     private const double ReplayLogSec = 2.0;      // 同一会话的追帧日志最短间隔
     private const double ErrorLogSec = 5.0;       // 收包异常日志最短间隔
@@ -135,7 +134,7 @@ internal sealed class KcpServer : IDisposable
                 IPEndPoint ep = (IPEndPoint)res.RemoteEndPoint!;
                 DateTimeOffset now = DateTimeOffset.UtcNow;
 
-                // ★ 裸 UDP ping（1 字节 0x09，不经 KCP）：RTT 探针，原样回 1 字节
+                // 裸 UDP ping 探针：1 字节 0x09，不经 KCP，原样回包
                 if (buf.Length == 1 && buf[0] == 0x09)
                 {
                     await udp.SendAsync(new byte[] { 0x09 }, 1, ep);
@@ -150,13 +149,13 @@ internal sealed class KcpServer : IDisposable
                 ClientKcpSession? session = null;
                 if (!endpointConv.TryGetValue(ep, out int conv))
                 {
-                    // ★ 新连接：读首 4 字节为 conv（客户端首包即 KCP 段，conv 在段头）
+                    // 新连接：首 4 字节即 conv（客户端首包就是 KCP 段）
                     conv = BitConverter.ToInt32(buf, 0);
                     session = new ClientKcpSession(conv, udp);
                     session.Endpoint = ep;
                     session.LastRecv = now;
 
-                    // ★ 重连/重启：同 conv 新源端口 → 按 conv 摘掉旧会话（覆盖）
+                    // 同 conv 新源端口视为重连：摘掉旧会话
                     if (aliveClient.TryRemove(conv, out ClientKcpSession? old))
                     {
                         endpointConv.TryRemove(old.Endpoint, out _);
@@ -242,6 +241,13 @@ internal sealed class KcpServer : IDisposable
             }
 
             CleanupIdle(now);
+
+            // 在线会话归零即结束房间：丢弃整局；下次 Hello 时自动开新局，进程不用重启。
+            if (gamePlay != null && aliveClient.IsEmpty)
+            {
+                gamePlay = null;
+                Log.Tag(LogTag.Room, "在线归零，房间结束（等待新玩家）");
+            }
 
             Thread.Sleep(PollMs);
         }

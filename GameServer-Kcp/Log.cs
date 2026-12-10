@@ -6,8 +6,7 @@ namespace GameServerKcp;
 /// 统一控制台日志：时间戳 + 级别 + 正文。
 /// 约定：事件（连接/握手/开局/断开）用 Event，低频状态用 Status，
 /// 高频且重复的东西（追帧、快照、校验通过、10054）绝不逐条打印，由调用方做节流。
-/// ★ [新增] 2026-12-01：流程状态改用 <see cref="Tag"/> —— 标记头按「状态」着色、正文保持灰，
-/// 状态词表与客户端 Assets/Script/Core/LogTags.cs 一一对应（连接/握手/房间/开局/追帧/同步/帧/断线/配置/错误）。
+/// 流程状态走 <see cref="Tag"/>：标记头按状态着色、正文灰。
 /// </summary>
 internal static class Log
 {

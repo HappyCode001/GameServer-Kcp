@@ -13,8 +13,7 @@ internal static class Program
     private static extern uint WinTimeEndPeriod(uint period);
 
     /// <summary>
-    /// ★ [恢复] Windows 计时器粒度 15.625ms：timeBeginPeriod(1) 后 Task/Thread 延时才准
-    /// （实测 Task.Delay(10)≈15.5ms → 2.4ms）。服务端轮询 2ms 依赖这个。
+    /// Windows 计时器粒度默认 15.625ms：timeBeginPeriod(1) 后 2ms 轮询才准。
     /// </summary>
     internal static class TimerResolution
     {

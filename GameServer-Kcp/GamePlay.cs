@@ -6,14 +6,12 @@ using System.Linq;
 namespace GameServerKcp;
 
 /// <summary>
-/// ★ [恢复] 一局：15Hz 步进（输入队列「合并」不「限量」）、整局帧历史、
-/// 每玩家最近关键帧、SyncCheck 缓存。
-/// ★ [修复] 没有任何输入之前不推帧：避免开局先广播一长串空 Herolist（无玩家、无帧号），
-/// 冷启动客户端追帧时会一直回放这段空帧，LastFrame 卡在 int.MinValue，角色永远不能动。
+/// 一局：15Hz 步进（输入队列合并而非限量）、整局帧历史、每玩家最近关键帧、SyncCheck 缓存。
+/// 收到任何输入前不推帧，否则冷启动客户端追帧会卡在空帧上。
 /// </summary>
 internal sealed class GamePlay
 {
-    private const int MaxCarryFrames = 2;   // 空队列时沿用上一条「移动量」的上限帧数（原 8）
+    private const int MaxCarryFrames = 2;   // 空队列时沿用上一条移动量的上限帧数
 
     /// <summary>玩家 → 输入队列（type 1 入队）</summary>
     private readonly Dictionary<int, ConcurrentQueue<HeroPosition>> inputQueues = new();
@@ -63,11 +61,10 @@ internal sealed class GamePlay
     public void RecordSync(int player, int frame, int hash)
         => latestSync[player] = (frame, hash);
 
-    /// <summary>15Hz 步进：TakeLatest() 合并队列 → Herolist → 广播</summary>
+    /// <summary>15Hz 步进：TakeLatest 合并队列 → Herolist → 广播</summary>
     public void Update(KcpServer server)
     {
-        // ★ [修复] 还没收到任何输入时不推帧：此时推出来的全是空 Herolist，
-        // 客户端既没有玩家可应用、也没有帧号可推进，追帧会死循环在最早 100 帧上。
+        // 没有任何输入前不推帧：空 Herolist 会让客户端追帧死循环
         if (inputQueues.Count == 0)
         {
             return;
@@ -86,9 +83,8 @@ internal sealed class GamePlay
     }
 
     /// <summary>
-    /// ★ [恢复] 输入队列必须「合并」而不是「限量」：一次取空——
-    /// 移动量取最新、Attack/Skill 按位或、队列空时沿用上一条（最多 8 帧，ClientMs=0）。
-    /// step() 只改写 FrameID，其余字段（ClientMs 等）原样透传进广播帧。
+    /// 合并一帧输入：队列一次取空，移动量取最新、Attack/Skill 按位或；队列空时沿用上一条移动量。
+    /// 只改写 FrameID，其余字段原样透传。
     /// </summary>
     private HeroPosition TakeLatest(int player)
     {
@@ -118,12 +114,8 @@ internal sealed class GamePlay
             }
         }
 
-        // 队列空：只沿用上一条的「移动量」（最多 MaxCarryFrames 帧，ClientMs=0 占位帧，客户端跳过不算子延迟）
-        // ★ [修复] 2026-12-02：两个滑动根因都在这里
-        //   1) Attack / Skill 是一次性事件，绝不能沿用：原来整条复制会在空队列时把出招连续重复最多 8 帧，
-        //      攻击被反复触发（ATKCD 一归零就又打）、技能每帧执行一次 Skill_Over（每帧 +4 米）；
-        //   2) 不能把 carry 写回 lastInput：写回等于每帧刷新 FrameID，`serverFrame - last.FrameID` 永远是 1，
-        //      「最多 N 帧」形同虚设 —— 松手后移动量会被无限沿用，表现就是「角色自己一直往前滑」。
+        // 队列空只沿用移动量：Attack/Skill 是一次性事件不能沿用；carry 也不能写回 lastInput，
+        // 否则「最多 N 帧」失效，松手后角色会自己一直往前滑。
         if (lastInput.TryGetValue(player, out var last) && serverFrame - last.FrameID <= MaxCarryFrames)
         {
             return new HeroPosition
@@ -141,21 +133,15 @@ internal sealed class GamePlay
             };
         }
 
-        // 超过 8 帧无输入：零输入帧（英雄停），保证确定性
+        // 超过上限无输入：零输入帧（英雄停），保证确定性
         var zero = new HeroPosition { FrameID = serverFrame, Player = player };
         lastInput[player] = zero;
         return zero;
     }
 
     /// <summary>
-    /// ★ [恢复] 追帧：优先取「对端」最新关键帧（须 frame > fromFrame 且 Heroes.Count >= 2），
-    /// 之后 frameHistory 里 > 关键帧的增量按帧号升序装批（每批 ≤100 帧）。
-    /// ★ [修复] 关键帧不存在时不能直接返回 null（2026-11-30 实测死锁）：
-    /// 客户端 `InitHero` 会把 `LastFrame` 重置成 `int.MinValue` 并清场（英雄回出生点、物理体清空），
-    /// 也就是「处于第 0 帧的初始状态」；而关键帧要客户端跑满 75 帧才会上传 —— 两个客户端都卡在等关键帧，
-    /// 谁都不跑帧，谁都不发快照，于是永远收不到 FrameBatch，角色一步都动不了。
-    /// 修法：没有关键帧时按「纯增量」回放 —— fromFrame &lt; 1 从第 1 帧开始（冷启动/重连的初始状态），
-    /// 否则从 fromFrame+1 继续（客户端已按顺序应用到这里，状态自洽）。
+    /// 追帧：优先取对端最新关键帧（frame > fromFrame 且至少两个英雄），再按帧号升序装增量（每批 ≤100 帧）。
+    /// 没有关键帧时按纯增量回放（fromFrame &lt; 1 从第 1 帧起），不能返回 null——否则两端互相等关键帧会死锁。
     /// </summary>
     public FrameBatch? FindKeyframe(int fromFrame, int requester)
     {
@@ -196,10 +182,7 @@ internal sealed class GamePlay
         return batch;
     }
 
-    /// <summary>
-    /// ★ [恢复] 同步校验（每 5 秒）：比对双方最新 SyncCheck 帧——
-    /// 帧号不同则跳过；否则比对 hash，只在「不一致」时告警（一致不刷屏，状态行里有计数）。
-    /// </summary>
+    /// <summary>同步校验（每 5 秒）：帧号不同则跳过，只在 hash 不一致时告警</summary>
     public void CompareSync()
     {
         if (latestSync.Count < 2)
