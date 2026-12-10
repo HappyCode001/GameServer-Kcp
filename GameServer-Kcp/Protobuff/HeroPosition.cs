@@ -199,7 +199,7 @@ public sealed partial class HeroPosition : pb::IMessage<HeroPosition>
   public const int ClientMsFieldNumber = 8;
   private long clientMs_;
   /// <summary>
-  /// [延迟] 客户端采样时刻（毫秒，客户端 Stopwatch）。服务端原样塞进广播帧，
+  /// 客户端采样时刻（毫秒，客户端 Stopwatch）。服务端原样塞进广播帧，
   /// 同一客户端读回自己的值算「操作延迟」，不涉及跨端时钟同步
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
